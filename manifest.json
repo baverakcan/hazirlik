@@ -1,0 +1,16 @@
+{
+ "name": "Hazırlık Çalışma",
+ "short_name": "Hazırlık",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#0b57d0",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
