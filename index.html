@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hazırlık Çalışma</title>
-<meta name="description" content="İngilizce hazırlık B1 ve B2 için kelime kartları, gramer testleri, sınav takvimi ve dosya dizini. Öğrenci yapımıdır, resmî okul sitesi değildir.">
-<meta name="theme-color" content="#0b57d0">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<meta name="description" content="İngilizce hazırlık B1 ve B2 için kelime kartları, gramer testleri, sınav takvimi ve dosya dizini. Öğrenci yapımıdır, resmî okul sitesi değildir."><meta name="theme-color" content="#0b57d0"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -102,11 +100,14 @@ const GOAL={
  konusma:{t:'Speaking Task',e:1,d:'Konular, kriterler ve konuşma alıştırmaları.',q:[],k:'B2|6.1,B2|4.1,B2|3.1,B2|3.2',s:[['Konular, kriterler ve slaytlar',f=>by('B2',[0],'sp')(f)],['Konuşma alıştırmaları',f=>f.s==='sp'&&f.k==='oyun']]},
  eom:{t:'End of Module',e:2,d:'Modül 2\'nin tamamı ve Hafta 7 ön çalışması. Bu modülün Hafta 7\'si yüklenene kadar Modül 1\'inki burada.',q:['nd','nc','pf','c2','wi','md'],k:'B2',s:[['Ders paketleri',by('B2',0,'pk')],['Hafta 7 gramer',by('B2',[7],'gr')],['Hafta 7 kelime',by('B2',[7],'vo')],['Hafta 7 dinleme',by('B2',[7],'li')],['Hafta 7 okuma',by('B2',[7],'re')],['Yazma',by('B2',0,'wr')]]},
  prof:{t:'Proficiency',e:3,d:'B1 temelinden B2 denemelerine, bütün beceriler.',q:D.q.map(x=>x.id),k:'B2,B1',s:[['B1 temeli: cevaplı tekrar ve cloze',f=>f.l==='B1'&&(f.a||f.s==='de')],['B2 ders paketleri',by('B2',0,'pk')],['Karışık gramer ve modals',by('B2',[7],'gr')],['Okuma',by('B2',0,'re')],['Dinleme ve not alma',by('B2',0,'li')],['Yazma',by('B2',0,'wr')],['Konuşma',by('B2',0,'sp')],['Denemeler (bazı cevaplar işaretli olabilir)',by('B2',0,'de')]]},
+ hafta:{t:'Haftaya göre',d:'Bir hafta seç: o haftanın ders paketi, gramer testleri, kelimeleri ve bütün dosyaları.'},
  konu:{t:'Konuya göre',d:'Bir gramer konusu ya da ünite seç.'}};
 const UN=[['B2',1,'Sport',[1]],['B2',2,'Psychology',[2]],['B2',3,'Social Issues',[3]],['B2',4,'Artificial Intelligence',[4]],['B2',6,'Ethics',[5,6]],['B1',1,'Learning',[1]],['B1',2,'The Mind',[2,3]],['B1',3,'Ideas',[4]],['B1',4,'Business',[5]],['B1',5,'Social Issues',[6]],['B1',6,'Environment',[7]]];
-let aim={g:'',c:'q:wi'};try{const a=JSON.parse(localStorage.getItem(KEY+'-amac'));if(a&&(GOAL[a.g]||a.g===''))aim={g:a.g,c:a.c||'q:wi'}}catch(e){}
+let aim={g:'',c:'q:wi',h:'B2:1'};try{const a=JSON.parse(localStorage.getItem(KEY+'-amac'));if(a&&(GOAL[a.g]||a.g===''))aim={g:a.g,c:a.c||'q:wi',h:/^B[12]:[1-7]$/.test(a.h)?a.h:'B2:1'}}catch(e){}
 const setAim=o=>{Object.assign(aim,o);openS.clear();try{localStorage.setItem(KEY+'-amac',JSON.stringify(aim))}catch(e){}};
-function plan(){if(aim.g!=='konu')return GOAL[aim.g];const[a,b,u]=aim.c.split(':');
+function plan(){if(aim.g==='hafta'){const[l,w0]=aim.h.split(':'),w=+w0,x=UN.find(u=>u[0]===l&&u[3].includes(w)),wf=F.filter(f=>f.l===l&&f.w===w&&f.s==='gr');
+ return{q:D.q.filter(q=>q.l===l&&wf.some(f=>f.x.includes(low(q.f)))).map(q=>q.id),k:x?D.w.filter(y=>y.id.startsWith(x[0]+'|'+x[1]+'.')).map(y=>y.id).join():'',s:ORD.map(k=>[SK[k],by(l,[w],[k])])}}
+ if(aim.g!=='konu')return GOAL[aim.g];const[a,b,u]=aim.c.split(':');
  if(a==='u'){const x=UN.find(y=>y[0]===b&&y[1]===+u)||UN[0];return{q:[],k:D.w.filter(y=>y.id.startsWith(x[0]+'|'+x[1]+'.')).map(y=>y.id).join(),s:ORD.filter(k=>k!=='ge').map(k=>[SK[k],by(x[0],x[3],[k])])}}
  const x=D.q.find(y=>y.id===b)||D.q[0],m=low(x.f),h=f=>f.l===x.l&&f.s==='gr'&&f.x.includes(m);return{q:[x.id],k:'',r:x.r,s:[['Testler',f=>h(f)&&f.k==='test'],['Etkileşimli alıştırmalar',f=>h(f)&&f.k==='oyun'],['Videolar',f=>h(f)&&f.k==='video'],['Slaytlar ve özetler',f=>h(f)&&(f.k==='slayt'||f.k==='kaynak')]]}}
 const qrow=id=>{const x=D.q.find(y=>y.id===id),b=S.q[id];return `<li class="row"><div><h3>${E(x.t)}</h3><p class="mut sm">${b?'Son puan '+b[0]+' / '+b[1]:'Henüz çözülmedi'}</p></div><button data-go="q:${id}" aria-label="${E(x.t)} testi">Test</button></li>`};
@@ -116,6 +117,7 @@ function vCalis(){
  if(!g)o+=`<section><div class="w"><p>Birini seç, sana uygun testler, kelimeler ve dosyalar burada çıksın. Seçimin bu cihazda hatırlanır, istediğin zaman değiştirebilirsin.</p></div></section>`;
  else{o+=`<section><div class="w"><h2>${G.t}</h2><p class="mut mt">${x?`<b>${fmt(x[0],{day:'numeric',month:'long'})}${k>0?', '+k+' gün kaldı':k===0?', bugün':', geçti'}.</b> `:''}${G.d}</p>`;
  if(aim.g==='konu')o+=`<p class="mt"><select id="fk" aria-label="Konu">${['B2','B1'].map(l=>`<optgroup label="${l} gramer">${D.q.filter(q=>q.l===l).map(q=>opt('q:'+q.id,E(q.t),aim.c)).join('')}</optgroup><optgroup label="${l} üniteler">${UN.filter(u=>u[0]===l).map(u=>opt(`u:${l}:${u[1]}`,`Unit ${u[1]}, ${u[2]}`,aim.c)).join('')}</optgroup>`).join('')}</select></p>`;
+ if(aim.g==='hafta')o+=`<p class="mt"><select id="fh" aria-label="Hafta">${['B2','B1'].map(l=>`<optgroup label="${l==='B2'?'B2.06, Modül 2':'B1.10, Modül 1'}">${[1,2,3,4,5,6,7].map(w=>opt(l+':'+w,`Hafta ${w}: ${WT[l][w]}`,aim.h)).join('')}</optgroup>`).join('')}</select></p>`;
  if(g.r)o+=`<p class="exp">${E(g.r)}</p>`;
  o+=`<div class="acts">${g.q.length?`<button class="pri" data-go="q:${g.q.join()}">${g.q.length>1?'Karışık gramer testi':'Gramer testi'}</button>`:''}${g.k?`<button class="${g.q.length?'':'pri'}" data-go="k:${g.k}">Kelime kartları</button><button data-vq="${g.k}">Kelime testi</button>`:''}</div></div></section>`;
  if(g.q.length>1)o+=`<section class="s"><div class="w"><h2>Gramer konuları</h2><ul class="mt">${g.q.map(qrow).join('')}</ul></div></section>`;
@@ -188,7 +190,7 @@ V.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
  if('nx'in d){run.i++;run.a=-1;if(run.m==='g'&&!run.q[run.i]&&!run.src.includes(',')){S.q[run.src]=[run.ok,run.q.length,Date.now()];save()}return draw()}
 });
 V.addEventListener('input',e=>{if(e.target.id==='fq'){flt.q=e.target.value;flt.n=40;res()}});
-V.addEventListener('change',e=>{const i=e.target.id;if(i==='fk'){setAim({c:e.target.value});draw(true);$('#fk').focus({preventScroll:true})}if(i==='fw'||i==='fs'){flt[i[1]]=e.target.value;flt.n=40;res()}});
+V.addEventListener('change',e=>{const i=e.target.id;if(i==='fk'||i==='fh'){setAim(i==='fk'?{c:e.target.value}:{h:e.target.value});draw(true);$('#'+i).focus({preventScroll:true})}if(i==='fw'||i==='fs'){flt[i[1]]=e.target.value;flt.n=40;res()}});
 V.addEventListener('toggle',e=>{const i=e.target.dataset.dt;if(i!==undefined)e.target.open?openS.add(+i):openS.delete(+i)},true);
 draw();
 }
